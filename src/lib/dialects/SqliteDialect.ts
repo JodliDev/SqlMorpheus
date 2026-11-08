@@ -76,17 +76,31 @@ export default class SqliteDialect extends DefaultSql {
 	}
 	
 	public async getForeignKeys(tableName: string): Promise<ForeignKeyInfo[]> {
-		const data = await this.db.runReadStatement(`PRAGMA foreign_key_list(${tableName});`);
-		return (data as Record<string, string>[]).map(entry => {
-			return {
+		const data = (await this.db.runReadStatement(`PRAGMA foreign_key_list(${tableName});`)) as Record<string, string>[];
+		const primaryKeys: Record<string, string> = {};
+		const output: ForeignKeyInfo[] = [];
+		for(const entry of data) {
+			const toTable = entry["table"];
+			let to = entry["to"] ?? primaryKeys[toTable];
+			if(!to) {
+				const tableInfo = await this.getColumnInformation(toTable);
+				for(const tableName in tableInfo) {
+					if(tableInfo[tableName].isPrimaryKey) {
+						to = tableName;
+						break;
+					}
+				}
+			}
+			output.push({
 				fromTable: tableName,
 				fromColumn: entry["from"],
-				toTable: entry["table"],
-				toColumn: entry["to"],
+				toTable: toTable,
+				toColumn: to,
 				onUpdate: (entry["on_update"] ?? "NO ACTION") as ForeignKeyActions,
 				onDelete: (entry["on_delete"] ?? "NO ACTION") as ForeignKeyActions,
-			}
-		});
+			});
+		}
+		return output;
 	}
 	
 	public async getIndexes(tableName: string): Promise<IndexInfo[]> {

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/src/lib/dialects/PostgresDialect.ts" dialect="PostgreSQL" />
+    <file url="file://$PROJECT_DIR$/src/lib/dialects/SqliteDialect.ts" dialect="SQLite" />
+    <file url="file://$PROJECT_DIR$/tests/MigrationManager.test.ts" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/tests/dialects/SqliteDialect.test.ts" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/tests/index.test.ts" dialect="SQLite" />
+    <file url="file://$PROJECT_DIR$/tests/indexes.test.ts" dialect="GenericSQL" />
   </component>
 </project>

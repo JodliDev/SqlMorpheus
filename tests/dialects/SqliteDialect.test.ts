@@ -1,6 +1,7 @@
-import {describe, expect, it, vi} from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SqliteDialect from "../../src/lib/dialects/SqliteDialect.ts";
-import {DatabaseAccess} from "../../src/index.ts";
+import { DatabaseAccess } from "../../src/index.ts";
+import { createSQLiteAccess } from "./dialects.integration.test.ts";
 
 describe("SqliteDialect", () => {
 	const mockAccess = {
@@ -37,4 +38,40 @@ describe("SqliteDialect", () => {
 			expect(result).toBe("0");
 		});
 	});
+	
+	describe("getForeignKeys", () => {
+		const dbAccess = createSQLiteAccess();
+		let sqlDialect: SqliteDialect;
+		
+		beforeEach(() => {
+			sqlDialect = new SqliteDialect(dbAccess);
+		});
+		afterEach(() => {
+			dbAccess.close();
+		});
+
+		it("should return foreign key to primary key correctly when the column is not explicitly defined", async () => {
+			await dbAccess.runTransaction(
+				sqlDialect.createTable("parent", [
+					sqlDialect.columnDefinition("id", sqlDialect.getSqlType("number"), true),
+				])
+			);
+			await dbAccess.runTransaction(`CREATE TABLE IF NOT EXISTS "child" (
+    			"id" INTEGER PRIMARY KEY,
+                "parentId" INTEGER,
+                FOREIGN KEY ("parentId") REFERENCES "parent"
+            );`);
+			
+			expect(await sqlDialect.getForeignKeys("child")).toEqual([
+				{
+					fromTable: "child",
+					fromColumn: "parentId",
+					toTable: "parent",
+					toColumn: "id",
+					onUpdate: "NO ACTION",
+					onDelete: "NO ACTION",
+				}
+			]);
+		});
+	})
 });
