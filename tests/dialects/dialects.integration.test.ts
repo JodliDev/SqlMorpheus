@@ -10,7 +10,10 @@ import {PostgreSqlContainer} from "@testcontainers/postgresql";
 import {Client, Pool} from "pg";
 import PostgresDialect from "../../src/lib/dialects/PostgresDialect.ts";
 
-export function createSQLiteAccess(): DatabaseAccess {
+interface ExtendedDatabaseAccess extends DatabaseAccess{
+	close: () => void;
+}
+export function createSQLiteAccess(): ExtendedDatabaseAccess {
 	const db = new BetterSqlite3(":memory:");
 	return {
 		runReadStatement: async (query: string) => db.prepare(query).all(),
@@ -18,16 +21,16 @@ export function createSQLiteAccess(): DatabaseAccess {
 		runTransaction: async (query: string) => {
 			const transaction = db.transaction(() => db.exec(query));
 			transaction();
-		}
+		},
+		close: () => db.close()
 	}
 }
 
 describe.each([
 	{type: "SQLite", createDb: async () => {
-		const db = new BetterSqlite3(":memory:");
 		const dbAccess = createSQLiteAccess();
 		const sqlDialect = new SqliteDialect(dbAccess);
-		return {databaseAccess: dbAccess, sqlDialect: sqlDialect, close: () => db.close()};
+		return {databaseAccess: dbAccess, sqlDialect: sqlDialect, close: () => dbAccess.close()};
 	}},
 	{type: "MySql", createDb: async () => {
 		const container = await new MySqlContainer("mysql").start();
