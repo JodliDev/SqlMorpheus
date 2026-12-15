@@ -15,7 +15,7 @@ class LoggerClass {
 	
 	debug(text: string) {
 		if(this.mode == "debug") {
-			console.debug(`\x1b[90m${(new Date()).toLocaleTimeString()}\x1b[0m ${text}`);
+			console.debug(`\x1b[90m${(new Date()).toLocaleTimeString()}\x1b[37m ${text}`);
 		}
 	}
 	log(text: string) {
@@ -25,12 +25,12 @@ class LoggerClass {
 	}
 	warn(text: string) {
 		if(this.mode == "warn" || this.mode == "log" || this.mode == "debug") {
-			console.warn(`\x1b[90m${(new Date()).toLocaleTimeString()}\x1b[0m ${text}`);
+			console.warn(`\x1b[90m${(new Date()).toLocaleTimeString()}\x1b[33m ${text}`);
 		}
 	}
 	error(text: string) {
 		if(this.mode == "error" || this.mode == "warn" || this.mode == "log" || this.mode == "debug") {
-			console.error(`\x1b[90m${(new Date()).toLocaleTimeString()}\x1b[0m ${text}`);
+			console.error(`\x1b[90m${(new Date()).toLocaleTimeString()}\x1b[31m ${text}`);
 		}
 	}
 }
