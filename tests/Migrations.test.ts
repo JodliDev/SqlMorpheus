@@ -1,5 +1,5 @@
 // Migrations.test.ts
-import {beforeEach, describe, expect, it} from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {Migrations} from "../src/lib/Migrations.ts";
 import {DatabaseInstructions} from "../src/index.ts";
 import {ALLOWED, NO_COLUMN, USED} from "../src/lib/typings/AllowedMigrations.ts";
@@ -84,8 +84,9 @@ describe("Migrations", () => {
 				},
 			};
 			
-			const result = migrations.verifyAllowedMigrations();
-			expect(result).toEqual(new Error("Migration \"dropTable\" for testTable was allowed but not needed.\n"));
+			const consoleSpy = vi.spyOn(console, "warn");
+			migrations.verifyAllowedMigrations();
+			expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Migration \"dropTable\" for testTable was allowed but not needed.\n"));
 		});
 		
 		it("should return an error if there are unused columns in allowed migrations", () => {
@@ -97,8 +98,9 @@ describe("Migrations", () => {
 				},
 			};
 			
-			const result = migrations.verifyAllowedMigrations();
-			expect(result).toEqual(new Error("Migration \"dropColumn\" for testTable.test2 was allowed but not needed.\n"));
+			const consoleSpy = vi.spyOn(console, "warn");
+			migrations.verifyAllowedMigrations();
+			expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Migration \"dropColumn\" for testTable.test2 was allowed but not needed.\n"));
 		});
 		
 		it("should not return an error if migrations were used", () => {
