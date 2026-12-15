@@ -1,6 +1,6 @@
 {
   "name": "sqlmorpheus",
-  "version": "1.1.2",
+  "version": "1.1.4",
   "author": "JodliDev",
   "keywords": [],
   "license": "MIT",
@@ -36,7 +36,7 @@
     "dev": "tsdown --watch",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build_and_publish": "npm run build && npm publish"
+    "build_and_publish": "npm run build && npm login && npm publish"
   },
   "devDependencies": {
     "@testcontainers/mysql": "^12.2.1",
