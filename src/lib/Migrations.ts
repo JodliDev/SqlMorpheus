@@ -121,32 +121,27 @@ export class Migrations {
 	}
 	
 	/**
-	 * Making sure all considered calls to {@link allowMigration()} where necessary to prevent input mistakes.
+	 * Making sure all considered calls to {@link allowMigration()} where necessary to prevent input mistakes
+	 * by issuing a warning for each unused migration.
 	 * Called after all SQL queries have been generated.
 	 * Only used internally.
 	 *
-	 * @throws Error if unnecessary calls were discovered. All discovered calls are collected and thrown as one Error.
+	 * @throws Error if changes exist that are not allowed.
 	 */
 	public verifyAllowedMigrations(): Error | void {
 		if(this.notAllowedChanges.length) {
 			return new MigrationNotAllowedException(this.notAllowedChanges);
 		}
-		
-		let errorMsg = "";
 		for(const tableName in this.migrationData) {
 			const migration = this.migrationData[tableName];
 			for(const type in migration.allowedMigrations) {
 				const migrationType = migration.allowedMigrations[type as keyof AllowedMigrations];
 				for(const column in migrationType) {
 					if(migrationType[column] != USED) {
-						errorMsg += `Migration \"${type}\" for ${tableName}${column != NO_COLUMN ? `.${column}` : ""} was allowed but not needed.\n`;
+						Logger.warn(`Migration \"${type}\" for ${tableName}${column != NO_COLUMN ? `.${column}` : ""} was allowed but not needed.\n`);
 					}
 				}
 			}
-		}
-		
-		if(errorMsg) {
-			return new Error(errorMsg);
 		}
 	}
 	
